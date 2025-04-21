@@ -209,6 +209,9 @@ namespace tripbuddy.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<int>("MaxMembers")
                         .HasColumnType("integer");
 
