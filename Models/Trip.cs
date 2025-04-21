@@ -11,6 +11,7 @@ public class Trip
     public int MaxMembers { get; set; }
     public required string StartLocation { get; set; }
     public required string EndLocation { get; set; }
+    public string? ImageUrl { get; set; }
     public ICollection<User> Members { get; set; } = new List<User>();
 
     public string? OwnerId { get; set; }
