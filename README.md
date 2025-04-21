@@ -14,8 +14,15 @@ Backend service of the Ideas and computer engineering course project.
     ```sh
     dotnet restore
     ```
+3. Configure the database connection:
+   Add the ConnectionStrings for your PostgreSQL database in the appsettings.json file. For example:
+   ```sh
+      "ConnectionStrings": {
+         "DefaultConnection": "Host=your_host;Database=your_db;Username=your_user;Password=your_password"
+      }
+    ```
 
-3. Run the server
+5. Run the server
     ```sh
     dotnet run
     ```
