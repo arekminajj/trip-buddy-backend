@@ -35,6 +35,7 @@ namespace tripbuddy.Controllers
                     StartDate = t.StartDate,
                     EndDate = t.EndDate,
                     MaxMembers = t.MaxMembers,
+                    ImageUrl = t.ImageUrl,
                     StartLocation = t.StartLocation,
                     EndLocation = t.EndLocation,
                     Owner = new UserDto
@@ -80,6 +81,7 @@ namespace tripbuddy.Controllers
                 MaxMembers = createdTrip.MaxMembers,
                 StartLocation = createdTrip.StartLocation,
                 EndLocation = createdTrip.EndLocation,
+                ImageUrl = createdTrip.ImageUrl,
                 Owner = user,
                 OwnerId = user.Id
             };
@@ -102,6 +104,9 @@ namespace tripbuddy.Controllers
 
             if (updatedTrip.Description != null)
                 trip.Description = updatedTrip.Description;
+
+            if (updatedTrip.ImageUrl != null)
+                trip.ImageUrl = updatedTrip.ImageUrl;
 
             if (updatedTrip.Price != null)
                 trip.Price = updatedTrip.Price.Value;

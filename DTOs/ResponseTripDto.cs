@@ -9,6 +9,7 @@ public class ResponseTripDto
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
     public int? MaxMembers { get; set; }
+    public string? ImageUrl { get; set; }
     public string? StartLocation { get; set; }
     public string? EndLocation { get; set; }
     

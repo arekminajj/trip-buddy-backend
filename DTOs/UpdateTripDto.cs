@@ -9,6 +9,7 @@ public class UpdateTripDto
     public int? Price { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
+    public string? ImageUrl { get; set; }
     public int? MaxMembers { get; set; }
     public string? StartLocation { get; set; }
     public string? EndLocation { get; set; }
