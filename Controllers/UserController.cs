@@ -18,6 +18,14 @@ namespace tripbuddy.Controllers
             _userManager = userManager;
         }
 
+        [HttpGet("current")]
+        public async Task<ActionResult<User>> GetCurrentUser()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+            return Ok(user);
+        }
+
         [HttpGet]
         public async Task<ActionResult<User>> GetUser(string id)
         {
