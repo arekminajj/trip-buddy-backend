@@ -55,14 +55,41 @@ namespace tripbuddy.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Trip>> GetTrip(int id)
+        public async Task<ActionResult<ResponseTripDto>> GetTrip(int id)
         {
             var trip = await _context.Trips
-                                .FirstOrDefaultAsync(t => t.Id == id);
+                .Include(t => t.Owner)
+                .Include(t => t.Members)
+                .FirstOrDefaultAsync(t => t.Id == id);
 
             if (trip == null) return NotFound();
 
-            return trip;
+            return new ResponseTripDto
+            {
+                Id = trip.Id,
+                Name = trip.Name,
+                Description = trip.Description,
+                Price = trip.Price,
+                StartDate = trip.StartDate,
+                EndDate = trip.EndDate,
+                MaxMembers = trip.MaxMembers,
+                ImageUrl = trip.ImageUrl,
+                StartLocation = trip.StartLocation,
+                EndLocation = trip.EndLocation,
+                Owner = trip.Owner == null ? null : new UserDto
+                {
+                    Id = trip.Owner.Id,
+                    UserName = trip.Owner.UserName,
+                    Email = trip.Owner.Email
+                },
+                Members = trip.Members.Select(m => new UserDto
+                {
+                    Id = m.Id,
+                    UserName = m.UserName,
+                    Email = m.Email
+                }).ToList()
+            };  
+    
         }
 
         [HttpPost]
