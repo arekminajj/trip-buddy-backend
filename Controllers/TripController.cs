@@ -42,13 +42,15 @@ namespace tripbuddy.Controllers
                     {
                         Id = t.Owner.Id,
                         UserName = t.Owner.UserName,
-                        Email = t.Owner.Email
+                        Email = t.Owner.Email,
+                        ProfilePictureURI = t.Owner.ProfilePictureURI
                     },
                     Members = t.Members.Select(m => new UserDto
                     {
                         Id = m.Id,
                         UserName = m.UserName,
-                        Email = m.Email
+                        Email = m.Email,
+                        ProfilePictureURI = m.ProfilePictureURI
                     }).ToList()
                 })
                 .ToListAsync();
@@ -80,13 +82,15 @@ namespace tripbuddy.Controllers
                 {
                     Id = trip.Owner.Id,
                     UserName = trip.Owner.UserName,
-                    Email = trip.Owner.Email
+                    Email = trip.Owner.Email,
+                    ProfilePictureURI = trip.Owner.ProfilePictureURI
                 },
                 Members = trip.Members.Select(m => new UserDto
                 {
                     Id = m.Id,
                     UserName = m.UserName,
-                    Email = m.Email
+                    Email = m.Email,
+                    ProfilePictureURI = m.ProfilePictureURI
                 }).ToList()
             };  
     
@@ -119,6 +123,32 @@ namespace tripbuddy.Controllers
             return NoContent();
         }
 
+        [HttpPost("{id}/join")]
+        public async Task<IActionResult> JoinTrip(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var trip = await _context.Trips
+                .Include(t => t.Members)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (trip == null) return NotFound();
+
+            if (trip.OwnerId == user.Id)
+                return BadRequest("Owner is already part of the trip.");
+
+            if (trip.Members.Any(m => m.Id == user.Id))
+                return BadRequest("You are already a member of this trip.");
+
+            if (trip.Members.Count >= trip.MaxMembers)
+                return BadRequest("Trip is already full.");
+
+            trip.Members.Add(user);
+            await _context.SaveChangesAsync();
+
+            return Ok("Successfully joined the trip.");
+        }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTrip(int id, UpdateTripDto updatedTrip)
