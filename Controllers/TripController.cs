@@ -23,37 +23,37 @@ namespace tripbuddy.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ResponseTripDto>>> GetTrips()
         {
-             return await _context.Trips
-                .Include(t => t.Owner)
-                .Include(t => t.Members)
-                .Select(t => new ResponseTripDto
-                {
-                    Id = t.Id,
-                    Name = t.Name,
-                    Description = t.Description,
-                    Price = t.Price,
-                    StartDate = t.StartDate,
-                    EndDate = t.EndDate,
-                    MaxMembers = t.MaxMembers,
-                    ImageUrl = t.ImageUrl,
-                    StartLocation = t.StartLocation,
-                    EndLocation = t.EndLocation,
-                    Owner = new UserDto
-                    {
-                        Id = t.Owner.Id,
-                        UserName = t.Owner.UserName,
-                        Email = t.Owner.Email,
-                        ProfilePictureURI = t.Owner.ProfilePictureURI
-                    },
-                    Members = t.Members.Select(m => new UserDto
-                    {
-                        Id = m.Id,
-                        UserName = m.UserName,
-                        Email = m.Email,
-                        ProfilePictureURI = m.ProfilePictureURI
-                    }).ToList()
-                })
-                .ToListAsync();
+            return await _context.Trips
+               .Include(t => t.Owner)
+               .Include(t => t.Members)
+               .Select(t => new ResponseTripDto
+               {
+                   Id = t.Id,
+                   Name = t.Name,
+                   Description = t.Description,
+                   Price = t.Price,
+                   StartDate = t.StartDate,
+                   EndDate = t.EndDate,
+                   MaxMembers = t.MaxMembers,
+                   ImageUrl = t.ImageUrl,
+                   StartLocation = t.StartLocation,
+                   EndLocation = t.EndLocation,
+                   Owner = new UserDto
+                   {
+                       Id = t.Owner.Id,
+                       UserName = t.Owner.UserName,
+                       Email = t.Owner.Email,
+                       ProfilePictureURI = t.Owner.ProfilePictureURI
+                   },
+                   Members = t.Members.Select(m => new UserDto
+                   {
+                       Id = m.Id,
+                       UserName = m.UserName,
+                       Email = m.Email,
+                       ProfilePictureURI = m.ProfilePictureURI
+                   }).ToList()
+               })
+               .ToListAsync();
         }
 
         [HttpGet("{id}")]
@@ -92,8 +92,8 @@ namespace tripbuddy.Controllers
                     Email = m.Email,
                     ProfilePictureURI = m.ProfilePictureURI
                 }).ToList()
-            };  
-    
+            };
+
         }
 
         [HttpPost]
@@ -199,6 +199,48 @@ namespace tripbuddy.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+        
+        [HttpGet("mine")]
+        public async Task<ActionResult<IEnumerable<ResponseTripDto>>> GetMyTrips()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var trips = await _context.Trips
+                .Include(t => t.Owner)
+                .Include(t => t.Members)
+                .Where(t => t.OwnerId == user.Id || t.Members.Any(m => m.Id == user.Id))
+                .Select(t => new ResponseTripDto
+                {
+                    Id = t.Id,
+                    Name = t.Name,
+                    Description = t.Description,
+                    Price = t.Price,
+                    StartDate = t.StartDate,
+                    EndDate = t.EndDate,
+                    MaxMembers = t.MaxMembers,
+                    ImageUrl = t.ImageUrl,
+                    StartLocation = t.StartLocation,
+                    EndLocation = t.EndLocation,
+                    Owner = t.Owner == null ? null : new UserDto
+                    {
+                        Id = t.Owner.Id,
+                        UserName = t.Owner.UserName,
+                        Email = t.Owner.Email,
+                        ProfilePictureURI = t.Owner.ProfilePictureURI
+                    },
+                    Members = t.Members.Select(m => new UserDto
+                    {
+                        Id = m.Id,
+                        UserName = m.UserName,
+                        Email = m.Email,
+                        ProfilePictureURI = m.ProfilePictureURI
+                    }).ToList()
+                })
+                .ToListAsync();
+
+            return Ok(trips);
         }
     }
 }
