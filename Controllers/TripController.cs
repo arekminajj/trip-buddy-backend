@@ -65,11 +65,29 @@ namespace tripbuddy.Controllers
 
             return result switch
             {
-                "Successfully joined the trip." => Ok(result),
-                "Trip not found." => NotFound(result),
-                "Owner is already part of the trip." or
-                "You are already a member of this trip." or
-                "Trip is already full." => BadRequest(result),
+                JoinTripResult.Success => Ok("Successfully joined the trip."),
+                JoinTripResult.TripNotFound => NotFound("Trip not found."),
+                JoinTripResult.AlreadyOwner => BadRequest("Owner is already part of the trip."),
+                JoinTripResult.AlreadyMember => BadRequest("You are already a member of this trip."),
+                JoinTripResult.TripFull => BadRequest("Trip is already full."),
+                _ => StatusCode(500, "Unexpected error occurred.")
+            };
+        }
+
+        [HttpPost("{id}/leave")]
+        public async Task<IActionResult> LeaveTrip(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var result = await _tripService.LeaveTripAsync(id, user);
+
+            return result switch
+            {
+                LeaveTripResult.Success => Ok("Successfully left the trip"),
+                LeaveTripResult.TripNotFound => NotFound("Trip not found"),
+                LeaveTripResult.UserIsTripOwner => BadRequest("User cannot leave a trip, they are owner of"),
+                LeaveTripResult.NotPartOfTrip => BadRequest("User is not part of this trip"),
                 _ => StatusCode(500, "Unexpected error occurred.")
             };
         }
@@ -87,10 +105,18 @@ namespace tripbuddy.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTrip(int id)
         {
-            var deleted = await _tripService.DeleteTripAsync(id);
-            if (!deleted) return NotFound();
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
 
-            return NoContent();
+            var result = await _tripService.DeleteTripAsync(id, user);
+
+            return result switch
+            {
+                DeleteTripResult.Success => Ok("Successfully deleted the trip"),
+                DeleteTripResult.TripNotFound => NotFound("Trip not found"),
+                DeleteTripResult.UserNotTripOwner => BadRequest("User is not the owner of the trip"),
+                _ => StatusCode(500, "Unexpected error occurred.")
+            };
         }
 
         [HttpGet("mine")]

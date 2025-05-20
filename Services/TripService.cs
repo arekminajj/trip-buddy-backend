@@ -116,27 +116,47 @@ public class TripService : ITripService
         }
     }
 
-    public async Task<string> JoinTripAsync(int tripId, User user)
+    public async Task<JoinTripResult> JoinTripAsync(int tripId, User user)
     {
         var trip = await _ctx.Trips
                 .Include(t => t.Members)
                 .FirstOrDefaultAsync(t => t.Id == tripId);
 
-        if (trip == null) return "User not found.";
+        if (trip == null) return JoinTripResult.TripNotFound;
 
         if (trip.OwnerId == user.Id)
-            return "Owner is already part of the trip.";
+            return JoinTripResult.AlreadyOwner;
 
         if (trip.Members.Any(m => m.Id == user.Id))
-            return "You are already a member of this trip.";
+            return JoinTripResult.AlreadyMember;
 
         if (trip.Members.Count >= trip.MaxMembers)
-            return "Trip is already full.";
+            return JoinTripResult.TripFull;
 
         trip.Members.Add(user);
         await _ctx.SaveChangesAsync();
 
-        return "Successfully joined the trip.";
+        return JoinTripResult.Success;
+    }
+
+    public async Task<LeaveTripResult> LeaveTripAsync(int tripId, User user)
+    {
+        var trip = await _ctx.Trips
+                .Include(t => t.Members)
+                .FirstOrDefaultAsync(t => t.Id == tripId);
+
+        if (trip == null) return LeaveTripResult.TripNotFound;
+
+        if (trip.OwnerId == user.Id)
+            return LeaveTripResult.UserIsTripOwner;
+
+        if (!trip.Members.Any(m => m.Id == user.Id))
+            return LeaveTripResult.NotPartOfTrip;
+
+        trip.Members.Remove(user);
+        await _ctx.SaveChangesAsync();
+
+        return LeaveTripResult.Success;
     }
 
     public async Task<bool> UpdateTripAsync(int id, UpdateTripDto updatedTrip)
@@ -175,16 +195,19 @@ public class TripService : ITripService
         return true;
     }
 
-    public async Task<bool> DeleteTripAsync(int id)
+    public async Task<DeleteTripResult> DeleteTripAsync(int id, User user)
     {
-        //TODO: ALLOW ONLY TRIP OWNER TO DELETE TRIP.
         var trip = await _ctx.Trips.FindAsync(id);
-        if (trip == null) return false;
+        if (trip == null)
+            return DeleteTripResult.TripNotFound;
 
+        if (trip.Owner != user)
+            return DeleteTripResult.UserNotTripOwner;
+        
         _ctx.Trips.Remove(trip);
         await _ctx.SaveChangesAsync();
 
-        return true;
+        return DeleteTripResult.Success;
     }
 
     public async Task<IEnumerable<ResponseTripDto>> GetMyTripsAsync(User user)
