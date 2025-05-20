@@ -65,11 +65,11 @@ namespace tripbuddy.Controllers
 
             return result switch
             {
-                "Successfully joined the trip." => Ok(result),
-                "Trip not found." => NotFound(result),
-                "Owner is already part of the trip." or
-                "You are already a member of this trip." or
-                "Trip is already full." => BadRequest(result),
+                JoinTripResult.Success => Ok("Successfully joined the trip."),
+                JoinTripResult.TripNotFound => NotFound("Trip not found."),
+                JoinTripResult.AlreadyOwner => BadRequest("Owner is already part of the trip."),
+                JoinTripResult.AlreadyMember => BadRequest("You are already a member of this trip."),
+                JoinTripResult.TripFull => BadRequest("Trip is already full."),
                 _ => StatusCode(500, "Unexpected error occurred.")
             };
         }

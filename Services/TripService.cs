@@ -116,27 +116,27 @@ public class TripService : ITripService
         }
     }
 
-    public async Task<string> JoinTripAsync(int tripId, User user)
+    public async Task<JoinTripResult> JoinTripAsync(int tripId, User user)
     {
         var trip = await _ctx.Trips
                 .Include(t => t.Members)
                 .FirstOrDefaultAsync(t => t.Id == tripId);
 
-        if (trip == null) return "User not found.";
+        if (trip == null) return JoinTripResult.TripNotFound;
 
         if (trip.OwnerId == user.Id)
-            return "Owner is already part of the trip.";
+            return JoinTripResult.AlreadyOwner;
 
         if (trip.Members.Any(m => m.Id == user.Id))
-            return "You are already a member of this trip.";
+            return JoinTripResult.AlreadyMember;
 
         if (trip.Members.Count >= trip.MaxMembers)
-            return "Trip is already full.";
+            return JoinTripResult.TripFull;
 
         trip.Members.Add(user);
         await _ctx.SaveChangesAsync();
 
-        return "Successfully joined the trip.";
+        return JoinTripResult.Success;
     }
 
     public async Task<bool> UpdateTripAsync(int id, UpdateTripDto updatedTrip)
