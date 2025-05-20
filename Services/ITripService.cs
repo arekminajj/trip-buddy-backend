@@ -11,6 +11,6 @@ public interface ITripService
     Task<JoinTripResult> JoinTripAsync(int tripId, User user);
     Task<LeaveTripResult> LeaveTripAsync(int tripId, User user);
     Task<bool> UpdateTripAsync(int id, UpdateTripDto updatedTrip);
-    Task<bool> DeleteTripAsync(int id);
+    Task<DeleteTripResult> DeleteTripAsync(int id, User user);
     Task<IEnumerable<ResponseTripDto>> GetMyTripsAsync(User user);
 }

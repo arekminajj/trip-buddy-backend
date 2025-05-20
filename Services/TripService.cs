@@ -195,16 +195,19 @@ public class TripService : ITripService
         return true;
     }
 
-    public async Task<bool> DeleteTripAsync(int id)
+    public async Task<DeleteTripResult> DeleteTripAsync(int id, User user)
     {
-        //TODO: ALLOW ONLY TRIP OWNER TO DELETE TRIP.
         var trip = await _ctx.Trips.FindAsync(id);
-        if (trip == null) return false;
+        if (trip == null)
+            return DeleteTripResult.TripNotFound;
 
+        if (trip.Owner != user)
+            return DeleteTripResult.UserNotTripOwner;
+        
         _ctx.Trips.Remove(trip);
         await _ctx.SaveChangesAsync();
 
-        return true;
+        return DeleteTripResult.Success;
     }
 
     public async Task<IEnumerable<ResponseTripDto>> GetMyTripsAsync(User user)

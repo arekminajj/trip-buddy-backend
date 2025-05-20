@@ -105,10 +105,18 @@ namespace tripbuddy.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTrip(int id)
         {
-            var deleted = await _tripService.DeleteTripAsync(id);
-            if (!deleted) return NotFound();
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
 
-            return NoContent();
+            var result = await _tripService.DeleteTripAsync(id, user);
+
+            return result switch
+            {
+                DeleteTripResult.Success => Ok("Successfully deleted the trip"),
+                DeleteTripResult.TripNotFound => NotFound("Trip not found"),
+                DeleteTripResult.UserNotTripOwner => BadRequest("User is not the owner of the trip"),
+                _ => StatusCode(500, "Unexpected error occurred.")
+            };
         }
 
         [HttpGet("mine")]
