@@ -139,6 +139,26 @@ public class TripService : ITripService
         return JoinTripResult.Success;
     }
 
+    public async Task<LeaveTripResult> LeaveTripAsync(int tripId, User user)
+    {
+        var trip = await _ctx.Trips
+                .Include(t => t.Members)
+                .FirstOrDefaultAsync(t => t.Id == tripId);
+
+        if (trip == null) return LeaveTripResult.TripNotFound;
+
+        if (trip.OwnerId == user.Id)
+            return LeaveTripResult.UserIsTripOwner;
+
+        if (!trip.Members.Any(m => m.Id == user.Id))
+            return LeaveTripResult.NotPartOfTrip;
+
+        trip.Members.Remove(user);
+        await _ctx.SaveChangesAsync();
+
+        return LeaveTripResult.Success;
+    }
+
     public async Task<bool> UpdateTripAsync(int id, UpdateTripDto updatedTrip)
     {
         var trip = await _ctx.Trips.FindAsync(id);

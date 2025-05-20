@@ -74,6 +74,24 @@ namespace tripbuddy.Controllers
             };
         }
 
+        [HttpPost("{id}/leave")]
+        public async Task<IActionResult> LeaveTrip(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var result = await _tripService.LeaveTripAsync(id, user);
+
+            return result switch
+            {
+                LeaveTripResult.Success => Ok("Successfully left the trip"),
+                LeaveTripResult.TripNotFound => NotFound("Trip not found"),
+                LeaveTripResult.UserIsTripOwner => BadRequest("User cannot leave a trip, they are owner of"),
+                LeaveTripResult.NotPartOfTrip => BadRequest("User is not part of this trip"),
+                _ => StatusCode(500, "Unexpected error occurred.")
+            };
+        }
+
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTrip(int id, UpdateTripDto updatedTrip)
         {
