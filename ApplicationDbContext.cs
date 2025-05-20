@@ -19,7 +19,8 @@ public class ApplicationDbContext : IdentityDbContext<User>
             .HasMany(u => u.Trips)
             .WithOne(t => t.Owner)
             .HasForeignKey(t => t.OwnerId)
-            .HasPrincipalKey(u => u.Id);
+            .HasPrincipalKey(u => u.Id)
+            .OnDelete(DeleteBehavior.Cascade);
 
         // Many-to-Many: Trip - Members
         modelBuilder.Entity<Trip>()

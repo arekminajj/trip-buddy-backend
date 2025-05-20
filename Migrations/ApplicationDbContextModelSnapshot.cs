@@ -168,29 +168,6 @@ namespace tripbuddy.Migrations
                     b.ToTable("TripUser");
                 });
 
-            modelBuilder.Entity("tripbuddy.Models.Location", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<float>("Latitude")
-                        .HasColumnType("real");
-
-                    b.Property<float>("Longitude")
-                        .HasColumnType("real");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Locations");
-                });
-
             modelBuilder.Entity("tripbuddy.Models.Trip", b =>
                 {
                     b.Property<int>("Id")
@@ -385,7 +362,8 @@ namespace tripbuddy.Migrations
                 {
                     b.HasOne("tripbuddy.Models.User", "Owner")
                         .WithMany("Trips")
-                        .HasForeignKey("OwnerId");
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Owner");
                 });
